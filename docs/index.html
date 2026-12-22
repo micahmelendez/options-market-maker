@@ -118,7 +118,7 @@
   <section class="split top" id="engine">
     <div class="prose">
       <h2>Order book in C++</h2>
-      <p>Orders match on price, then time. Price levels sit in a flat array and orders in linked lists inside one memory pool, so adding or cancelling takes about the same time however deep the book is. Random order flow is run through both this book and a plain Python one, and every trade has to match.</p>
+      <p>Orders match on price, then time. Price levels sit in a flat array and the orders at each level in a linked list, so adding or cancelling one never means searching through the others. Random order flow is run through both this book and a plain Python one, and every trade has to match.</p>
     </div>
     <div>
       <dl class="stats grid">

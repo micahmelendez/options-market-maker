@@ -43,9 +43,9 @@ mean, over 2,000 simulated days with the same customers.
 
 ### Order book
 
-Price-time priority in C++20, with a flat array of price levels and O(1) cancels. The test
-suite runs random order flow through it and a separate Python implementation and
-compares every trade.
+Price-time priority in C++20: a flat array of price levels, a linked list of orders at
+each level, and cancels that go straight to the order by id. The test suite runs random
+order flow through it and a separate Python implementation and compares every trade.
 
 | 5M operations, about 100,000 resting orders | |
 |---|---|

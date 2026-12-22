@@ -87,7 +87,7 @@
       "risk_se": 0.002628412123873042
     }
   },
-  "gbm, realised vol 25%": {
+  "gbm, realized vol 25%": {
     "BS delta": {
       "mean": -1.095693740851588,
       "sd": 0.6693001841596933,

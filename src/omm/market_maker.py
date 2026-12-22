@@ -24,7 +24,7 @@ class Market:
     strike: float = 100.0
     expiry: float = 0.25  # years
     vol0: float = 0.2
-    vol_of_vol: float = 0.8  # annualised, lognormal
+    vol_of_vol: float = 0.8  # annualized, lognormal
     horizon: float = 1 / 252  # one trading day
     n_steps: int = 390
     arrivals: float = 0.6  # expected customers per step

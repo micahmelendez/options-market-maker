@@ -36,7 +36,7 @@ export class Hedger {
     return normalCdf(Math.log(spot / this.strike) / sd + sd / 2);
   }
 
-  // One month of daily hedging. `normals` are the stock's standardised moves.
+  // One month of daily hedging. `normals` are the stock's standardized moves.
   month(normals) {
     const dt = this.t / STEPS;
     const spots = [this.strike];

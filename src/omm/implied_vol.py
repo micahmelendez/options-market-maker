@@ -20,7 +20,7 @@ class Slice:
 
 
 def implied_vol(price, s, k, t, r, q=0.0, call=True, tol=1e-10, max_iter=100):
-    """Black-Scholes implied volatility, vectorised.
+    """Black-Scholes implied volatility, vectorized.
 
     Newton steps on vega, falling back to bisection whenever a step leaves the
     current bracket. Prices outside the no-arbitrage bounds return NaN.

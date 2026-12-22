@@ -94,14 +94,14 @@ class DeepHedger:
         return entropic_risk(pnl, self.risk_aversion), totals
 
     def train(self, sample_paths, n_iterations: int, lr: float = 5e-3, log_every: int = 0):
-        """Minimise the risk on fresh paths from ``sample_paths()`` -> (paths, extra)."""
-        optimiser = Adam(self.net.params, lr)
+        """Minimize the risk on fresh paths from ``sample_paths()`` -> (paths, extra)."""
+        optimizer = Adam(self.net.params, lr)
         history = []
         for i in range(n_iterations):
-            optimiser.lr = lr * 0.5 * (1.0 + np.cos(np.pi * i / n_iterations)) + 1e-5
+            optimizer.lr = lr * 0.5 * (1.0 + np.cos(np.pi * i / n_iterations)) + 1e-5
             paths, extra = sample_paths()
             loss, grads = self.loss_and_grads(paths, extra)
-            optimiser.step(grads)
+            optimizer.step(grads)
             history.append(loss)
             if log_every and (i + 1) % log_every == 0:
                 print(f"iteration {i + 1:>5}: risk {np.mean(history[-log_every:]):.4f}", flush=True)

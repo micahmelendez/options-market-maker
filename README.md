@@ -16,7 +16,7 @@ network running in 3D in the browser.
 ### Deep hedging
 
 A small neural network, trained in plain NumPy without an autograd library, learns to
-hedge a short one-month call when every trade costs 20bp. It minimises entropic risk
+hedge a short one-month call when every trade costs 20bp. It minimizes entropic risk
 through the whole path (Buehler et al., 2019). Risk per share on 200,000 unseen paths,
 lower is better:
 

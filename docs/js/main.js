@@ -137,7 +137,7 @@ async function risk() {
   const markets = [
     ["gbm", "Constant volatility"],
     ["heston", "Random volatility (Heston)"],
-    ["gbm, realised vol 25%", "Volatility 25%, hedged at 20%"],
+    ["gbm, realized vol 25%", "Volatility 25%, hedged at 20%"],
   ];
   const seeds = (r) => Object.keys(r).filter((k) => k.startsWith("network")).map((k) => r[k].risk);
   const mean = (x) => x.reduce((a, b) => a + b, 0) / x.length;

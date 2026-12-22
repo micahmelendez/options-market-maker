@@ -69,7 +69,7 @@ def train(job):
 
 
 def tune_band(market: str) -> float:
-    """Band risk aversion that minimises the risk on a training sample."""
+    """Band risk aversion that minimizes the risk on a training sample."""
     paths, vols = sample(market, 50_000, np.random.default_rng(777))
     grid = RISK_AVERSION * np.array([0.5, 1, 2, 4, 8, 16, 32, 64, 128])
     risks = [
@@ -102,7 +102,7 @@ def main() -> None:
                 target[...] = value
 
     results, samples = {}, {}
-    tests = [("gbm", "gbm", VOL), ("heston", "heston", VOL), ("gbm, realised vol 25%", "gbm", 0.25)]
+    tests = [("gbm", "gbm", VOL), ("heston", "heston", VOL), ("gbm, realized vol 25%", "gbm", 0.25)]
     for name, market, vol in tests:
         paths, vols = sample(market, TEST_PATHS, np.random.default_rng(2_024), vol)
         tuned = tune_band(market)

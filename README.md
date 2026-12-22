@@ -77,6 +77,8 @@ arbitrage, and calibrates Heston to the whole surface.
 
 - Hedging and market-making results come from simulated markets, not live or historical
   trading.
+- In the Heston test every strategy, the network included, sees the true current
+  volatility. In practice it would have to be estimated.
 - Listed SPY options are American. The surface treats out-of-the-money options as
   European, which ignores a small early-exercise premium.
 - The market maker faces one customer flow and no competing quotes.

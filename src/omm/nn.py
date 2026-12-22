@@ -1,4 +1,4 @@
-"""A small multilayer perceptron with hand-written backpropagation, and Adam."""
+"""A small multilayer perceptron with explicit backpropagation, and Adam."""
 
 from __future__ import annotations
 

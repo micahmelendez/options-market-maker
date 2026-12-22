@@ -56,7 +56,12 @@ def fit(k, total_variance, weights=None) -> SVI:
     for rho in (-0.7, -0.2, 0.3):
         for sigma in (0.03, 0.15):
             start = [0.5 * w.min(), slope, rho, k[np.argmin(w)], sigma]
-            result = least_squares(residuals, np.clip(start, lower, upper), bounds=(lower, upper), x_scale=[scale, slope, 0.5, 0.1, 0.1])
+            result = least_squares(
+                residuals,
+                np.clip(start, lower, upper),
+                bounds=(lower, upper),
+                x_scale=[scale, slope, 0.5, 0.1, 0.1],
+            )
             if best is None or result.cost < best.cost:
                 best = result
     return SVI(*map(float, best.x))

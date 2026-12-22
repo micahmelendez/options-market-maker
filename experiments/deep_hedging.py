@@ -9,11 +9,11 @@ import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # one core per worker process
 
 import json
-import pathlib
 from concurrent.futures import ProcessPoolExecutor
 
 import matplotlib.pyplot as plt
 import numpy as np
+from style import AQUA, BLUE, BLUES, ORANGE, ROOT, save
 
 from omm import black_scholes as bs
 from omm import hedging as h
@@ -21,7 +21,6 @@ from omm import heston
 from omm.deep_hedging import DeepHedger, entropic_risk
 from omm.mc_pricing import gbm_paths
 
-ROOT = pathlib.Path(__file__).parents[1]
 K, T, STEPS, VOL = 100.0, 1 / 12, 21, 0.2
 COST, RISK_AVERSION = 0.002, 1.0
 MODEL = heston.Heston(v0=0.04, kappa=2.0, theta=0.04, xi=0.6, rho=-0.7)
@@ -74,7 +73,9 @@ def tune_band(market: str) -> float:
     paths, vols = sample(market, 50_000, np.random.default_rng(777))
     grid = RISK_AVERSION * np.array([0.5, 1, 2, 4, 8, 16, 32, 64, 128])
     risks = [
-        entropic_risk(pnl(market, paths, h.band_positions(paths, K, T, 0.0, vols, COST, a)), RISK_AVERSION)
+        entropic_risk(
+            pnl(market, paths, h.band_positions(paths, K, T, 0.0, vols, COST, a)), RISK_AVERSION
+        )
         for a in grid
     ]
     return float(grid[int(np.argmin(risks))])
@@ -111,7 +112,9 @@ def main() -> None:
             "tuned band": h.band_positions(paths, K, T, 0.0, vols, COST, tuned),
         }
         for seed in SEEDS:
-            strategies[f"network (seed {seed})"] = hedgers[market, seed].positions(paths, extra(market, vols))
+            strategies[f"network (seed {seed})"] = hedgers[market, seed].positions(
+                paths, extra(market, vols)
+            )
         samples[name] = {k: pnl(market, paths, x) for k, x in strategies.items()}
         results[name] = {k: score(x) for k, x in samples[name].items()}
         print(f"\n{name}   (tuned band risk aversion {tuned:g})")
@@ -120,33 +123,51 @@ def main() -> None:
                 f"  {k:<22} mean {r['mean']:+.3f}  sd {r['sd']:.3f}  CVaR95 {r['cvar95']:.3f}  "
                 f"risk {r['risk']:.4f} +/- {r['risk_se']:.4f}"
             )
-    (ROOT / "results" / "deep_hedging.json").write_text(json.dumps(results, indent=2) + "\n")
+    (ROOT / "docs" / "data" / "deep_hedging.json").write_text(
+        json.dumps(results, indent=2) + "\n", newline="\n"
+    )
 
     net = hedgers["gbm", 0]
     network = {
-        "strike": K, "t": T, "vol": VOL, "scale": net.scale, "cost": COST,
+        "strike": K,
+        "t": T,
+        "vol": VOL,
+        "scale": net.scale,
+        "cost": COST,
         "weights": [np.round(w.astype(float), 5).tolist() for w in net.net.weights],
         "biases": [np.round(b.astype(float), 5).tolist() for b in net.net.biases],
     }
-    (ROOT / "docs" / "data" / "network.json").write_text(json.dumps(network, separators=(",", ":")) + "\n")
+    (ROOT / "docs" / "data" / "network.json").write_text(
+        json.dumps(network, separators=(",", ":")) + "\n", newline="\n"
+    )
 
     fig, axes = plt.subplots(1, 3, figsize=(14, 4))
     bins = np.linspace(-2.5, 1.5, 90)
     for ax, name in zip(axes, ("gbm", "heston")):
-        for k in ("BS delta", "tuned band", "network (seed 0)"):
-            ax.hist(samples[name][k], bins=bins, histtype="step", lw=1.5, density=True, label=k)
-        ax.set(title=f"Hedged P&L, {'GBM' if name == 'gbm' else 'Heston'}", xlabel="P&L per share")
+        for k, color in (("BS delta", ORANGE), ("tuned band", AQUA), ("network (seed 0)", BLUE)):
+            ax.hist(
+                samples[name][k],
+                bins=bins,
+                histtype="step",
+                lw=2,
+                density=True,
+                color=color,
+                label=k,
+            )
+        title = "GBM" if name == "gbm" else "Heston"
+        ax.set(title=f"Hedged P&L, {title}", xlabel="P&L per share", ylabel="density")
         ax.legend()
     spots = np.linspace(90, 110, 201)
     tau = T / 2
-    for held in (0.2, 0.5, 0.8):
+    for held, color in zip((0.2, 0.5, 0.8), BLUES):
         out, _ = net.net.forward(net.inputs(spots, tau, held))
-        axes[2].plot(spots, 1 / (1 + np.exp(-out[:, 0])), label=f"network, holding {held}")
-    axes[2].plot(spots, bs.delta(spots, K, tau, 0.0, VOL), "k--", label="BS delta")
+        axes[2].plot(
+            spots, 1 / (1 + np.exp(-out[:, 0])), color=color, label=f"network, holding {held}"
+        )
+    axes[2].plot(spots, bs.delta(spots, K, tau, 0.0, VOL), color=ORANGE, label="BS delta")
     axes[2].set(title="Learned hedge, halfway to expiry", xlabel="spot", ylabel="shares held")
     axes[2].legend()
-    fig.tight_layout()
-    fig.savefig(ROOT / "docs" / "figures" / "deep_hedging.png", dpi=150)
+    save(fig, "deep_hedging")
 
 
 if __name__ == "__main__":

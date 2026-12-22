@@ -39,7 +39,9 @@ def test_matches_python_book(seed):
 def test_batch_matches_single_calls():
     gen = np.random.default_rng(3)
     ops = np.zeros(20_000, dtype=engine.OPS)
-    ops["kind"] = gen.choice([engine.LIMIT, engine.CANCEL, engine.MARKET], 20_000, p=[0.6, 0.35, 0.05])
+    ops["kind"] = gen.choice(
+        [engine.LIMIT, engine.CANCEL, engine.MARKET], 20_000, p=[0.6, 0.35, 0.05]
+    )
     ops["side"] = gen.choice([BUY, SELL], 20_000)
     ops["price"] = gen.integers(450, 550, 20_000)
     ops["qty"] = gen.integers(1, 20, 20_000)

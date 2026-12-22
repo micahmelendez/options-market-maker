@@ -14,7 +14,7 @@ from omm.nn import MLP, Adam
 
 
 def entropic_risk(pnl: np.ndarray, risk_aversion: float) -> float:
-    """log E[exp(-a X)] / a: the cash amount that makes an exponential-utility trader indifferent."""
+    """log E[exp(-a X)] / a, the cash that makes an exponential-utility trader indifferent."""
     x = -risk_aversion * np.asarray(pnl, dtype=float)
     top = x.max()
     return float((top + np.log(np.mean(np.exp(x - top)))) / risk_aversion)
@@ -39,7 +39,12 @@ class DeepHedger:
         self.net = MLP([3 + n_extra, *hidden, 1], rng, dtype)
 
     def inputs(self, spot, tau, held, extra=None) -> np.ndarray:
-        columns = [np.log(spot / self.strike) / self.scale, np.sqrt(tau / self.t), *(extra or []), held]
+        columns = [
+            np.log(spot / self.strike) / self.scale,
+            np.sqrt(tau / self.t),
+            *(extra or []),
+            held,
+        ]
         return np.stack(np.broadcast_arrays(*columns), axis=1).astype(self.dtype)
 
     def _rollout(self, paths, extra):

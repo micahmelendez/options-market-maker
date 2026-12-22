@@ -1,9 +1,8 @@
 // Throughput and per-operation latency on random order flow.
 //
-// The book is held at about 100,000 resting orders. Flow: roughly half new limit
-// orders near the mid, 45% cancels of a random resting order and 5% marketable
-// orders. All operations are generated before timing, and every cancel hits a live
-// order.
+// The book is held at about 100,000 resting orders. Flow: 65% new limit orders near
+// the mid, 30% cancels of a random resting order and 5% marketable orders. All
+// operations are generated before timing, and every cancel hits a live order.
 #include <algorithm>
 #include <chrono>
 #include <cstdio>

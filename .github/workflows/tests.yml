@@ -9,13 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install
-        run: pip install -e ".[dev]"
-      - name: Run tests
-        run: pytest
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: python engine/build.py
+      - run: pytest
+      - run: ./engine/build/benchmark

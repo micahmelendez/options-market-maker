@@ -76,5 +76,7 @@ def test_learns_delta_without_costs(rng):
     assert np.abs(learned - delta).mean() < 0.05
     payoff = np.maximum(paths[:, -1] - 100.0, 0.0)
     premium = float(bs.price(100.0, 100.0, t, 0.0, 0.2))
-    risk = [entropic_risk(h.hedge_pnl(paths, x, payoff, premium, 0.0, t), 1.0) for x in (learned, delta)]
+    risk = [
+        entropic_risk(h.hedge_pnl(paths, x, payoff, premium, 0.0, t), 1.0) for x in (learned, delta)
+    ]
     assert risk[0] < risk[1] + 0.02

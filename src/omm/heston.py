@@ -1,7 +1,7 @@
 """Heston (1993) stochastic volatility: pricing, simulation and calibration.
 
-    dS = r S dt + sqrt(v) S dW1
-    dv = kappa (theta - v) dt + xi sqrt(v) dW2,   corr(dW1, dW2) = rho
+dS = r S dt + sqrt(v) S dW1
+dv = kappa (theta - v) dt + xi sqrt(v) dW2,   corr(dW1, dW2) = rho
 """
 
 from __future__ import annotations
@@ -42,7 +42,9 @@ class Heston:
 def price(model: Heston, forward, k, t: float, discount: float = 1.0, call=True) -> np.ndarray:
     """European prices for one expiry, by the single-integral formula of Lewis (2001)."""
     k = np.atleast_1d(np.asarray(k, dtype=float))
-    average = model.theta + (model.v0 - model.theta) * -np.expm1(-model.kappa * t) / (model.kappa * t)
+    average = model.theta + (model.v0 - model.theta) * -np.expm1(-model.kappa * t) / (
+        model.kappa * t
+    )
     scale = 2.0 / np.sqrt(average * t)
     u = scale * _NODES / (1.0 - _NODES)
     jacobian = scale / (1.0 - _NODES) ** 2
@@ -96,7 +98,11 @@ def calibrate(slices: list[Slice], start: Heston | None = None) -> tuple[Heston,
 
     def residuals(p):
         model = Heston(*p)
-        return np.concatenate([(price(model, s.forward, s.strikes, s.t) - c) / v for s, c, v in market])
+        return np.concatenate(
+            [(price(model, s.forward, s.strikes, s.t) - c) / v for s, c, v in market]
+        )
 
-    fit = least_squares(residuals, astuple(start), bounds=(lower, upper), x_scale=[0.02, 2.0, 0.03, 0.5, 0.3])
+    fit = least_squares(
+        residuals, astuple(start), bounds=(lower, upper), x_scale=[0.02, 2.0, 0.03, 0.5, 0.3]
+    )
     return Heston(*map(float, fit.x)), float(100 * np.sqrt(np.mean(fit.fun**2)))

@@ -15,13 +15,19 @@ def main() -> None:
     for method in ("plain", "antithetic", "control"):
         est = mc.european(S, K, T, R, VOL, N, rng, method=method)
         base = base or est.stderr
-        print(f"  {method:<11}{est.value:.4f} +/- {est.stderr:.4f}   variance / {(base / est.stderr) ** 2:.1f}")
+        print(
+            f"  {method:<11}{est.value:.4f} +/- {est.stderr:.4f}   "
+            f"variance / {(base / est.stderr) ** 2:.1f}"
+        )
 
     plain = mc.arithmetic_asian_call(S, K, T, R, VOL, 12, N, rng, control=False)
     control = mc.arithmetic_asian_call(S, K, T, R, VOL, 12, N, rng)
     print("Arithmetic Asian call, 12 fixings")
     print(f"  plain      {plain.value:.4f} +/- {plain.stderr:.5f}")
-    print(f"  geometric  {control.value:.4f} +/- {control.stderr:.5f}   variance / {(plain.stderr / control.stderr) ** 2:.0f}")
+    print(
+        f"  geometric  {control.value:.4f} +/- {control.stderr:.5f}   "
+        f"variance / {(plain.stderr / control.stderr) ** 2:.0f}"
+    )
 
 
 if __name__ == "__main__":

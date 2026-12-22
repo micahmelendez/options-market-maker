@@ -1,15 +1,13 @@
 """Hedging error against rebalancing frequency, with and without trading costs."""
 
-import pathlib
-
 import matplotlib.pyplot as plt
 import numpy as np
+from style import BLUE, GREY, ORANGE, save
 
 from omm import black_scholes as bs
 from omm import hedging as h
 from omm.mc_pricing import gbm_paths
 
-FIGURES = pathlib.Path(__file__).parents[1] / "docs" / "figures"
 S, K, T, R, VOL, COST = 100.0, 100.0, 0.25, 0.02, 0.2, 0.001
 
 
@@ -26,20 +24,28 @@ def main() -> None:
         pnl = h.hedge_pnl(paths, positions, payoff, premium, R, T, COST)
         mean.append(pnl.mean())
         std.append(pnl.std())
-        print(f"{n:>4} rebalances: sd {free[-1]:.3f} without costs | mean {mean[-1]:+.3f}, sd {std[-1]:.3f} at 10bp")
+        print(
+            f"{n:>4} rebalances: sd {free[-1]:.3f} without costs | "
+            f"mean {mean[-1]:+.3f}, sd {std[-1]:.3f} at 10bp"
+        )
 
     theory = np.sqrt(np.pi / 4) * float(bs.vega(S, K, T, R, VOL)) * VOL / np.sqrt(steps)
     fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4))
-    a.loglog(steps, free, "o", label="simulated")
-    a.loglog(steps, theory, label="Derman-Kamal")
-    a.set(xlabel="rebalances", ylabel="P&L standard deviation", title="Hedging error, no costs")
+    a.loglog(steps, free, "o", color=BLUE, label="simulated")
+    a.loglog(steps, theory, color=GREY, lw=1.5, zorder=1, label="Derman-Kamal approximation")
+    a.set(xlabel="rebalances", ylabel="P&L standard deviation", title="Hedging error without costs")
     a.legend()
-    b.plot(steps, -np.array(mean), "o-", label="mean cost")
-    b.plot(steps, std, "o-", label="standard deviation")
-    b.set(xscale="log", xlabel="rebalances", title="Trade-off with 10bp costs")
+    b.plot(steps, -np.array(mean), "o-", color=ORANGE, label="mean loss")
+    b.plot(steps, std, "o-", color=BLUE, label="standard deviation")
+    b.set(
+        xscale="log",
+        xlabel="rebalances",
+        ylabel="P&L per share",
+        title="Trade-off with 10bp costs",
+        ylim=0,
+    )
     b.legend()
-    fig.tight_layout()
-    fig.savefig(FIGURES / "hedging_costs.png", dpi=150)
+    save(fig, "hedging_costs")
 
 
 if __name__ == "__main__":

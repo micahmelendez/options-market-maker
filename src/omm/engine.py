@@ -19,9 +19,7 @@ LIBRARY = pathlib.Path(__file__).with_name(_NAME)
 
 
 LIMIT, CANCEL, MARKET = 0, 1, 2
-OPS = np.dtype(
-    [("kind", "i4"), ("side", "i4"), ("price", "i4"), ("qty", "i4"), ("id", "u4")]
-)
+OPS = np.dtype([("kind", "i4"), ("side", "i4"), ("price", "i4"), ("qty", "i4"), ("id", "u4")])
 TRADES = np.dtype([("maker_id", "u4"), ("taker_id", "u4"), ("price", "i4"), ("qty", "i4")])
 
 

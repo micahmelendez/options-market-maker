@@ -29,7 +29,17 @@ def write_chain(path, days=(18, 46, 109)):
             puts = heston.price(MODEL, forward, strikes, t, discount, call=False)
             for k, c, p in zip(strikes, calls, puts):
                 code = f"{date:%y%m%d}{{}}{int(k * 1000):08d}"
-                quote = lambda x: [0, 0, f"{max(x - 0.01, 0):.4f}", f"{x + 0.01:.4f}", 1, 0, 0, 0, 1]
+                quote = lambda x: [
+                    0,
+                    0,
+                    f"{max(x - 0.01, 0):.4f}",
+                    f"{x + 0.01:.4f}",
+                    1,
+                    0,
+                    0,
+                    0,
+                    1,
+                ]
                 out.writerow(
                     [f"{date:%a %b %d %Y}", "SPY" + code.format("C"), *quote(c), f"{k:.3f}"]
                     + ["SPY" + code.format("P"), *quote(p)]

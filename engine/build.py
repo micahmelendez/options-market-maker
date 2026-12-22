@@ -31,7 +31,9 @@ def main() -> None:
     out.mkdir(exist_ok=True)
     benchmark = out / ("benchmark.exe" if sys.platform == "win32" else "benchmark")
     cxx = compiler()
-    subprocess.run([*cxx, *flags, *shared, str(ENGINE / "c_api.cpp"), "-o", str(out / LIBRARY)], check=True)
+    subprocess.run(
+        [*cxx, *flags, *shared, str(ENGINE / "c_api.cpp"), "-o", str(out / LIBRARY)], check=True
+    )
     shutil.copy2(out / LIBRARY, PACKAGE / LIBRARY)
     subprocess.run([*cxx, *flags, str(ENGINE / "benchmark.cpp"), "-o", str(benchmark)], check=True)
     print(f"built {PACKAGE / LIBRARY} and {benchmark}")

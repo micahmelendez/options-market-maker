@@ -2,9 +2,21 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 
 from omm import black_scholes as bs
+
+
+@dataclass(frozen=True)
+class Slice:
+    """Implied vols at one expiry."""
+
+    t: float
+    forward: float
+    strikes: np.ndarray
+    vols: np.ndarray
 
 
 def implied_vol(price, s, k, t, r, q=0.0, call=True, tol=1e-10, max_iter=100):

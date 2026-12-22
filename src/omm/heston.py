@@ -12,6 +12,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from omm import black_scholes as bs
+from omm.implied_vol import Slice
 
 _NODES, _WEIGHTS = np.polynomial.legendre.leggauss(160)
 _NODES, _WEIGHTS = 0.5 * (_NODES + 1.0), 0.5 * _WEIGHTS  # on (0, 1)
@@ -78,16 +79,6 @@ def simulate(
             spots[:, (j + 1) // substeps] = np.exp(x)
             variances[:, (j + 1) // substeps] = np.maximum(v, 0.0)
     return spots, variances
-
-
-@dataclass(frozen=True)
-class Slice:
-    """Implied vols at one expiry."""
-
-    t: float
-    forward: float
-    strikes: np.ndarray
-    vols: np.ndarray
 
 
 def calibrate(slices: list[Slice], start: Heston | None = None) -> tuple[Heston, float]:

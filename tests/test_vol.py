@@ -3,7 +3,7 @@ import pytest
 
 from omm import black_scholes as bs
 from omm import heston, svi
-from omm.implied_vol import implied_vol
+from omm.implied_vol import Slice, implied_vol
 
 MODEL = heston.Heston(v0=0.0175, kappa=1.5768, theta=0.0398, xi=0.5751, rho=-0.5711)
 
@@ -75,7 +75,7 @@ def test_heston_calibration_recovers_model():
     for t in (0.1, 0.5, 1.5):
         k = 100 * np.exp(np.linspace(-0.6, 0.4, 9) * np.sqrt(t))
         vols = implied_vol(heston.price(MODEL, 100.0, k, t), 100.0, k, t, 0.0)
-        slices.append(heston.Slice(t, 100.0, k, vols))
+        slices.append(Slice(t, 100.0, k, vols))
     fitted, rmse = heston.calibrate(slices)
     assert rmse < 0.01
     assert fitted.v0 == pytest.approx(MODEL.v0, rel=0.02)

@@ -32,3 +32,7 @@ Thumbs.db
 
 # Large or downloaded data (fetched by scripts, not committed)
 data/raw/
+
+# compiled engine
+engine/build/
+src/omm/_engine.*

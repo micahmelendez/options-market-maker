@@ -37,7 +37,7 @@ def simulate_game(
         If the lengths differ, a probability is negative, or the probabilities
         do not sum to 1.
     """
-    raise NotImplementedError
+    return rng.choice(np.asarray(outcomes), size=n_plays, p=np.asarray(probabilities, dtype=float))
 
 
 @dataclass(frozen=True)
@@ -50,7 +50,9 @@ class Summary:
 
 def summarize(samples: ArrayLike) -> Summary:
     """Sample size, mean, sample standard deviation (ddof=1) and standard error of the mean."""
-    raise NotImplementedError
+    x = np.asarray(samples, dtype=float)
+    std = float(x.std(ddof=1))
+    return Summary(n=x.size, mean=float(x.mean()), std=std, stderr=std / float(np.sqrt(x.size)))
 
 
 def random_walks(
@@ -66,14 +68,17 @@ def random_walks(
     -------
     ndarray of shape (n_paths, n_steps + 1); column 0 is all zeros.
     """
-    raise NotImplementedError
+    steps = simulate_game(step_values, step_probabilities, n_paths * n_steps, rng)
+    steps = steps.reshape(n_paths, n_steps)
+    start = np.zeros((n_paths, 1), dtype=steps.dtype)
+    return np.hstack([start, np.cumsum(steps, axis=1)])
 
 
 def ruin_probability(paths: np.ndarray, bankroll: float) -> float:
     """Fraction of paths that ever reach ``-bankroll`` or below."""
-    raise NotImplementedError
+    return float((np.min(paths, axis=1) <= -bankroll).mean())
 
 
 def hit_probability(paths: np.ndarray, target: float) -> float:
     """Fraction of paths that ever reach ``target`` or above."""
-    raise NotImplementedError
+    return float((np.max(paths, axis=1) >= target).mean())

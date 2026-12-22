@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>options-market-maker</title>
+<meta name="description" content="An options trading engine written from scratch, with its hedging neural network running live in 3D.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 12h6l7-9' fill='none' stroke='%23338ced' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="site.css">
+<script type="importmap">
+{"imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#top">options-market-maker</a>
+  <nav>
+    <a href="#hedging">Hedging</a>
+    <a href="#quoting">Quoting</a>
+    <a href="#volatility">Volatility</a>
+    <a href="#engine">Order book</a>
+    <a href="https://github.com/micahmelendez/options-market-maker">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="intro">
+    <h1>This neural network hedges an option</h1>
+    <p>It has sold a one-month call option on 100 shares, strike $100. Each day it sees the stock price, the time left and the shares it already holds, then decides how many shares to own. Every trade costs 0.2%, so it also had to learn when not to trade.</p>
+  </section>
+
+  <section class="workbench" aria-label="Live hedging network">
+    <figure class="stage" id="network-stage">
+      <p class="stage-note" hidden></p>
+      <figcaption>
+        <span class="key"><i style="background:var(--positive)"></i>positive signal</span>
+        <span class="key"><i style="background:var(--negative)"></i>negative signal</span>
+        <span>Thicker lines carry more. Drag to turn, point at a neuron to isolate it.</span>
+      </figcaption>
+    </figure>
+
+    <form class="panel" id="controls" autocomplete="off">
+      <div class="control">
+        <label for="spot">Stock price</label><output id="spot-value" for="spot"></output>
+        <input id="spot" type="range" min="90" max="110" step="0.1" value="101">
+      </div>
+      <div class="control">
+        <label for="days">Trading days left</label><output id="days-value" for="days"></output>
+        <input id="days" type="range" min="1" max="21" step="1" value="11">
+      </div>
+      <div class="control">
+        <label for="held">Shares already held</label><output id="held-value" for="held"></output>
+        <input id="held" type="range" min="0" max="100" step="1" value="40">
+      </div>
+      <dl class="readout">
+        <div><dt><i class="line" style="background:var(--network)"></i>Network holds</dt><dd id="network-shares"></dd></div>
+        <div><dt><i class="line" style="background:var(--textbook)"></i>Black-Scholes delta</dt><dd id="textbook-shares"></dd></div>
+      </dl>
+      <div class="buttons">
+        <button type="button" id="play">Play a month</button>
+        <button type="button" id="shuffle" class="quiet">New stock path</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="pair" id="hedging">
+    <div class="card">
+      <h2>Shares held at each stock price</h2>
+      <p class="sub" id="curve-note"></p>
+      <div id="curve-chart"></div>
+    </div>
+    <div class="card">
+      <h2>One simulated month</h2>
+      <p class="sub" id="month-note"></p>
+      <div id="month-chart"></div>
+    </div>
+  </section>
+
+  <section class="split top">
+    <div class="prose">
+      <h2>Does it beat the textbook?</h2>
+      <p id="verdict"></p>
+    </div>
+    <div class="scroll"><table id="risk-table"></table></div>
+    <p class="fine wide">Risk is the cash per share, on top of the option's fair price, that would leave an exponential-utility trader indifferent to selling the option and running the hedge. Lower is better. Every strategy is scored on the same 200,000 paths, none of them used in training. The network row is the average of three training runs, with their range. The no-trade band is Whalley and Wilmott's, with its width tuned on training paths.</p>
+  </section>
+
+  <section class="split" id="quoting">
+    <div class="prose">
+      <h2>Quoting against inventory</h2>
+      <p>The market maker posts a bid and an ask for one option through the order book, hedges the stock risk, and is left exposed to volatility on whatever it accumulates. Leaning its quotes against that inventory gives up a little average profit for a much steadier day.</p>
+      <dl class="stats" id="quoting-stats"></dl>
+    </div>
+    <div class="card">
+      <h2>Daily P&amp;L over 2,000 simulated days</h2>
+      <p class="sub">Per share of underlying, same customers in both runs</p>
+      <div id="quoting-chart"></div>
+    </div>
+  </section>
+
+  <section id="volatility">
+    <div class="prose">
+      <h2>Implied volatility surface</h2>
+      <p id="surface-text"></p>
+    </div>
+    <figure class="stage" id="surface-stage">
+      <p class="stage-note" hidden></p>
+      <figcaption><span id="surface-caption"></span></figcaption>
+    </figure>
+    <details><summary>Show as a table</summary><div class="scroll"><table id="surface-table"></table></div></details>
+  </section>
+
+  <section class="split top" id="engine">
+    <div class="prose">
+      <h2>Order book in C++</h2>
+      <p>Orders match on price, then time. Price levels sit in a flat array and orders in linked lists inside one memory pool, so adding or cancelling takes about the same time however deep the book is. Random order flow is run through both this book and a plain Python one, and every trade has to match.</p>
+    </div>
+    <div>
+      <dl class="stats grid">
+        <div><dt>Throughput</dt><dd>78M<small> operations/s</small></dd></div>
+        <div><dt>Median latency</dt><dd>20<small> ns</small></dd></div>
+        <div><dt>99th percentile</dt><dd>110<small> ns</small></dd></div>
+        <div><dt>Against the Python book</dt><dd>60×<small> faster</small></dd></div>
+      </dl>
+      <p class="fine">One thread of a Core i9-14900K with about 100,000 orders resting, 5 million operations: 65% new orders, 30% cancels, 5% marketable. Latencies include 8 ns of timer overhead.</p>
+    </div>
+  </section>
+</main>
+
+<footer><p>By Micah Melendez. Code, tests and experiments are on <a href="https://github.com/micahmelendez/options-market-maker">GitHub</a>.</p></footer>
+<div id="tooltip" role="status" hidden></div>
+</body>
+</html>

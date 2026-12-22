@@ -1,21 +1,85 @@
 # options-market-maker
 
-Options market-making engine written from scratch in Python/NumPy (C++ later):
-pricing, volatility surface, hedging, quoting, and a limit order book.
-No pricing, ML, or trading libraries.
+[![tests](https://github.com/micahmelendez/options-market-maker/actions/workflows/tests.yml/badge.svg)](https://github.com/micahmelendez/options-market-maker/actions/workflows/tests.yml)
 
-Work in progress.
+An options trading engine written from scratch in NumPy and C++: pricing, hedging,
+quoting, volatility and a limit order book. No pricing, ML or trading libraries; SciPy is
+used only for the normal CDF and least squares.
 
-## Roadmap
+**[Live demo](https://micahmelendez.github.io/options-market-maker/)**: the hedging
+network running in 3D in the browser.
 
-- [ ] Monte Carlo utilities: discrete games, random walks, standard error, ruin probability *(in progress)*
-- [ ] Pricing: Monte Carlo pricer with variance reduction, Black-Scholes, Greeks
-- [ ] Hedging: discrete delta hedging with transaction costs
-- [ ] Market maker: limit order book, quoting with inventory skew
-- [ ] Market data: implied vol solver, vol surface from real option chains, Heston calibration
-- [ ] Deep hedging: NumPy neural net, learned hedge vs BS delta, out of sample
-- [ ] C++ order book with Python bindings and latency benchmarks
-- [ ] Web demo and write-up
+[![The hedging network in 3D](docs/figures/network.png)](https://micahmelendez.github.io/options-market-maker/)
+
+## Results
+
+### Deep hedging
+
+A small neural network, with backpropagation written by hand, learns to hedge a short
+one-month call when every trade costs 20bp. It minimises entropic risk through the whole
+path (Buehler et al., 2019). Risk per share on 200,000 unseen paths, lower is better:
+
+| | Constant vol | Heston | Vol 25%, hedged at 20% |
+|---|---:|---:|---:|
+| **Network** (mean of 3 training runs) | 0.524 | **0.616** | **1.209** |
+| No-trade band, tuned | **0.519** | 0.643 | 1.269 |
+| No-trade band (Whalley-Wilmott) | 0.565 | 0.670 | 1.310 |
+| Black-Scholes delta, daily | 0.614 | 0.739 | 1.396 |
+
+It takes 13-17% less risk than daily delta hedging. Against a no-trade band tuned to the
+same problem it is level when volatility is constant, and 4-5% better when volatility is
+stochastic or higher than expected.
+
+![Hedged P&L distributions and the learned hedge](docs/figures/deep_hedging.png)
+
+### Market making
+
+The agent quotes one option through the order book around its fair value, delta hedges
+the stock, and is left with vega risk. Skewing quotes against inventory (Avellaneda and
+Stoikov, 2008) cuts the standard deviation of daily P&L by 58% and gives up 5% of the
+mean, over 2,000 simulated days with the same customers.
+
+![Daily P&L and inventory with and without skew](docs/figures/market_making.png)
+
+### Order book
+
+Price-time priority in C++20, with a flat array of price levels and O(1) cancels. The test
+suite runs random order flow through it and a separate Python implementation and
+compares every trade.
+
+| 5M operations, about 100,000 resting orders | |
+|---|---|
+| Throughput, one thread | 78M operations/s |
+| Latency, median / 99th / 99.9th percentile | 20 / 110 / 275 ns, including 8 ns of timer |
+| Python book, same flow | 1.3M operations/s |
+| C++ from Python, batched with NumPy | 40M operations/s |
+
+Measured on a Core i9-14900K. Calling the C++ book from Python one order at a time is
+slower than the Python book, because the call costs more than the matching.
+
+### Pricing and hedging
+
+- Monte Carlo pricers with antithetic and control variates. The geometric control cuts
+  the variance of an arithmetic Asian call by a factor of about 1,300.
+- Discrete delta hedging reproduces the Derman-Kamal hedging error, and shows how
+  trading costs overtake it as rebalancing gets more frequent.
+- Heston prices match the reference values of Fang and Oosterlee (2008) to 1e-6.
+
+![Hedging error against rebalancing frequency](docs/figures/hedging_costs.png)
+
+### Volatility surface
+
+`experiments/vol_surface.py` reads an option chain exported from Cboe, backs out forwards
+from put-call parity, fits an SVI curve to each expiry, checks for butterfly and calendar
+arbitrage, and calibrates Heston to the whole surface.
+
+## Limitations
+
+- Hedging and market-making results come from simulated markets, not live or historical
+  trading.
+- Listed SPY options are American. The surface treats out-of-the-money options as
+  European, which ignores a small early-exercise premium.
+- The market maker faces one customer flow and no competing quotes.
 
 ## Setup
 
@@ -23,16 +87,34 @@ Work in progress.
 python -m venv .venv
 .venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev,plots]"
+python engine/build.py        # needs g++ or clang++, or `pip install ziglang`
 pytest
 ```
 
 ## Layout
 
 ```
-src/omm/       library
+src/omm/       montecarlo, black_scholes, mc_pricing    simulation and pricing
+               hedging, nn, deep_hedging                hedging and the neural network
+               implied_vol, svi, heston, chain          volatility and market data
+               orderbook, market_maker, engine          order book, quoting, C++ bindings
+engine/        C++ order book, C interface and benchmark
+experiments/   seeded scripts behind every number and figure above
 tests/         pytest suite
-experiments/   scripts behind the reported results
+docs/          the demo site
 ```
+
+## References
+
+- M. Avellaneda, S. Stoikov (2008). High-frequency trading in a limit order book.
+- H. Buehler, L. Gonon, J. Teichmann, B. Wood (2019). Deep hedging.
+- E. Derman, M. Kamal (1999). When you cannot hedge continuously.
+- F. Fang, C. Oosterlee (2008). A novel pricing method for European options based on
+  Fourier-cosine series expansions.
+- J. Gatheral, A. Jacquier (2014). Arbitrage-free SVI volatility surfaces.
+- S. Heston (1993). A closed-form solution for options with stochastic volatility.
+- E. Whalley, P. Wilmott (1997). An asymptotic analysis of an optimal hedging model for
+  option pricing with transaction costs.
 
 ## License
 

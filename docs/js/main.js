@@ -203,20 +203,21 @@ async function quoting() {
 
 async function volatility() {
   const data = await load("surface");
-  const market = data.kind === "market";
-  $("surface-text").textContent = market
-    ? `Fitted to ${data.label.replace(",", " option quotes from")}. Mid quotes of out-of-the-money options are turned into implied vols and fitted with one SVI curve per expiry, drawn as lines; the surface joins them. Low strikes cost more in volatility terms because that is where crash protection trades.`
-    : "The volatility smile produced by the Heston model that the hedging network was trained and tested on. Volatility itself moves at random and tends to rise when the stock falls, which makes low strikes more expensive. Lines mark single expiries.";
-  $("surface-caption").textContent = `${data.label}. Strikes are in % of the forward. Drag to turn, point at the surface to read it.`;
+  const ks = data.log_moneyness;
+  const at = (row, k) => {
+    const i = ks.findLastIndex((x) => x <= k);
+    const [a, b] = [row[i] ?? null, row[i + 1] ?? null];
+    return a === null || b === null ? null : a + ((b - a) * (k - ks[i])) / (ks[i + 1] - ks[i]);
+  };
+  $("surface-text").textContent = `What ${data.symbol} options cost on ${data.date}, measured in implied volatility. Low strikes sit higher because investors pay up for protection against a crash. The lines are SVI curves, one per expiry, fitted to the mid quotes of ${data.quotes} out-of-the-money options; the surface joins them.`;
   const wanted = [0.85, 0.9, 0.95, 1, 1.05, 1.1];
   fillTable(
     $("surface-table"),
     ["Days", ...wanted.map((m) => `${Math.round(100 * m)}% strike`)],
     data.days.map((d, e) => [
-      String(Math.round(d)),
+      String(d),
       ...wanted.map((m) => {
-        const at = data.log_moneyness.reduce((best, k, i, ks) => (Math.abs(k - Math.log(m)) < Math.abs(ks[best] - Math.log(m)) ? i : best), 0);
-        const v = data.vols[e][at];
+        const v = at(data.vols[e], Math.log(m));
         return v === null ? "–" : `${(100 * v).toFixed(1)}%`;
       }),
     ]),

@@ -33,7 +33,7 @@ export class SurfaceView {
       azimuth: () => 0.6,
       polar: 1.12,
       sway: 0.15,
-      label: `Three-dimensional implied volatility surface, ${data.label}`,
+      label: `Three-dimensional implied volatility surface of ${data.symbol} options on ${data.date}`,
     });
     this.build();
     this.recolor();
@@ -129,9 +129,7 @@ export class SurfaceView {
       lines.push([this.x(k), 0, -front], [this.x(k), 0, front], [this.x(k), 0, -front], [this.x(k), HEIGHT, -front]);
       this.stage.tag([this.x(k), 0, front + 0.35], [0.5, 0], "tick").textContent = m === strikes[0] ? `Strike ${percent(m)}` : percent(m);
     }
-    const days = this.data.days;
-    for (const d of [7, 30, 90, 180, 365, 730]) {
-      if (d < days[0] || d > days.at(-1)) continue;
+    for (const d of this.data.days) {
       lines.push([-side, 0, this.z(d)], [side, 0, this.z(d)]);
       this.stage.tag([side + 0.3, 0, this.z(d)], [0, 0.5], "tick").textContent = `${d} days`;
     }

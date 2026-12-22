@@ -70,9 +70,17 @@ slower than the Python book, because the call costs more than the matching.
 
 ### Volatility surface
 
-`experiments/vol_surface.py` reads an option chain exported from Cboe, backs out forwards
-from put-call parity, fits an SVI curve to each expiry, checks for butterfly and calendar
-arbitrage, and calibrates Heston to the whole surface.
+`experiments/vol_surface.py` downloads the latest SPY option quotes from a public
+database, backs out forwards from put-call parity, fits an SVI curve to each expiry,
+checks for butterfly and calendar arbitrage, and calibrates Heston to all expiries at
+once.
+
+On 64 out-of-the-money options from December 21, 2026, the SVI curves match the market to
+about 0.15 vol points (RMS) or better at every expiry, and show no arbitrage across the
+quoted strikes. Heston has five parameters for the whole surface instead of five per
+expiry. It misses by 0.45 vol points overall, and by most at the shortest expiry.
+
+![SVI and Heston fits to SPY implied vols](docs/figures/vol_surface.png)
 
 ## Limitations
 
@@ -80,6 +88,9 @@ arbitrage, and calibrates Heston to the whole surface.
   trading.
 - In the Heston test every strategy, the network included, sees the true current
   volatility. In practice it would have to be estimated.
+- The surface is one day of quotes on four expiries, the longest 60 days out. That says
+  little about Heston's mean reversion: fixing it anywhere from 5 to 20 changes the fit
+  by less than 0.1 vol points.
 - Listed SPY options are American. The surface treats out-of-the-money options as
   European, which ignores a small early-exercise premium.
 - The market maker faces one customer flow and no competing quotes.
@@ -121,4 +132,8 @@ docs/          the demo site
 
 ## License
 
-MIT
+MIT for the code. The SPY quotes come from
+[post-no-preference/options](https://www.dolthub.com/repositories/post-no-preference/options)
+on DoltHub, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The
+surface fitted to them (`docs/data/surface.json`, `docs/figures/vol_surface.png`) is
+shared under the same license.

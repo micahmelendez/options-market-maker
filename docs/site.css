@@ -179,7 +179,7 @@ details table { margin-top: 8px; }
 
 @media (max-width: 900px) {
   .workbench { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: 440px; }
+  .stage, #surface-stage { height: 440px; }
   .pair, .split { grid-template-columns: minmax(0, 1fr); }
   .card .sub { min-height: 0; }
   .buttons { grid-template-columns: 1fr 1fr; }
@@ -188,7 +188,7 @@ details table { margin-top: 8px; }
 @media (max-width: 560px) {
   .bar { position: static; }
   .bar nav { font-size: 13px; gap: 4px 14px; }
-  .stage { height: 380px; }
+  .stage, #surface-stage { height: 380px; }
   .tag { font-size: 11px; }
   .tag b { font-size: 13px; }
 }
